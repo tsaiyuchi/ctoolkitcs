@@ -19,7 +19,10 @@ namespace CToolkitCs.v1_3.Net.HttpClientTx
 
         public CtkNetHttpClientTransaction(HttpClientHandler handler = null, bool disposeHandler = true)
         {
-            this.HttpClient = new HttpClient(handler, disposeHandler);
+            if (handler == null)
+                this.HttpClient = new HttpClient();
+            else
+                this.HttpClient = new HttpClient(handler, disposeHandler);
         }
 
         ~CtkNetHttpClientTransaction() { this.Dispose(false); }
@@ -34,6 +37,20 @@ namespace CToolkitCs.v1_3.Net.HttpClientTx
             if (parameters != null)
                 foreach (var kvp in parameters)
                     query[kvp.Key] = kvp.Value;
+            builder.Query = query.ToString();
+            var url = builder.ToString();
+
+            var httpResp = this.HttpClient.GetStringAsync(url);
+            httpResp.Wait();
+            return httpResp.Result;
+        }
+        public string HttpGetRespObj(string uri, Dictionary<string, object> parameters = null)
+        {
+            var builder = new UriBuilder(uri);
+            var query = System.Web.HttpUtility.ParseQueryString(builder.Query);
+            if (parameters != null)
+                foreach (var kvp in parameters)
+                    query[kvp.Key] = kvp.Value?.ToString();
             builder.Query = query.ToString();
             var url = builder.ToString();
 
@@ -168,7 +185,7 @@ namespace CToolkitCs.v1_3.Net.HttpClientTx
         public void HeaderSetReferer(string referer)
         {
             var client = this.HttpClient;
-            client.DefaultRequestHeaders.Referrer =  new Uri(referer);
+            client.DefaultRequestHeaders.Referrer = new Uri(referer);
         }
 
         #endregion
